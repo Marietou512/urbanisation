@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau de Bord du SI Santé connectée</title>
+    <!-- Chargement de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Configuration de la police Inter */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        /* Styles modernes */
+        .card {
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+        }
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px rgba(15, 82, 186, 0.1);
+        }
+        .main-content {
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+            min-height: 100vh;
+        }
+        .loaded {
+            opacity: 1;
+        }
+        .status-dot {
+            height: 10px;
+            width: 10px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'health-primary': '#0F52BA', // Bleu profond, professionnel
+                        'health-accent': '#1EC38B', // Vert/Teal vibrant (Succès, OK)
+                        'bg-app': '#F5F9FC', // Fond très clair et doux
+                        'alert-red': '#EF4444', // Rouge (Échec, Critique)
+                        'alert-orange': '#F59E0B', // Orange (Alerte, Problème mineur)
+                    },
+                }
+            }
+        }
+
+        // Fonction de navigation simple pour simuler la SPA
+        function navigate(viewId) {
+            const views = document.querySelectorAll('.page-view');
+            views.forEach(view => view.classList.add('hidden'));
+            document.getElementById(viewId).classList.remove('hidden');
+
+            const navItems = document.querySelectorAll('#sidebar nav a');
+            navItems.forEach(item => {
+                item.classList.remove('bg-health-primary/10', 'text-health-primary');
+                item.classList.add('text-gray-600', 'hover:bg-gray-100');
+            });
+            const activeLink = document.querySelector(`a[data-target="${viewId}"]`);
+            if (activeLink) {
+                activeLink.classList.remove('text-gray-600', 'hover:bg-gray-100');
+                activeLink.classList.add('bg-health-primary/10', 'text-health-primary');
+            }
+        }
+
+        window.onload = function() {
+            navigate('urbanisation-dashboard');
+            document.querySelector('.main-content').classList.add('loaded');
+        };
+    </script>
+</head>
+
+<body class="flex min-h-screen bg-bg-app">
+
+    <!-- 1. Barre de Navigation Latérale (Sidebar) - Module Administration/DSI -->
+    <aside id="sidebar" class="w-64 bg-white border-r border-gray-100 shadow-xl p-4 sticky top-0 h-screen hidden md:block">
+        <div class="text-2xl font-extrabold text-health-primary mb-10 flex items-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            Pilotage SI
+        </div>
+
+        <nav class="space-y-2">
+            <!-- Tableau de Bord Principal -->
+            <a href="#" onclick="navigate('urbanisation-dashboard')" data-target="urbanisation-dashboard" class="flex items-center p-3 text-sm font-semibold rounded-lg transition duration-150 ease-in-out bg-health-primary/10 text-health-primary">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3" viewBox="0 0 20 20" fill="currentColor"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" /></svg>
+                Dashboard Santé connectée
+            </a>
+            <!-- Interopérabilité / API -->
+            <a href="#" onclick="navigate('interop-status')" data-target="interop-status" class="flex items-center p-3 text-sm font-medium rounded-lg text-gray-600 hover:bg-gray-100 transition duration-150 ease-in-out">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 3a1 1 0 011 1v2a1 1 0 11-2 0V4a1 1 0 011-1zm-4 7a1 1 0 112 0 1 1 0 01-2 0zm-2 5a1 1 0 100 2h12a1 1 0 100-2H4zm14-5a1 1 0 110-2 1 1 0 010 2zm-4 0a1 1 0 100-2 1 1 0 000 2zm-4 0a1 1 0 012 0 1 1 0 01-2 0zM4 6a1 1 0 001-1V4a1 1 0 10-2 0v1a1 1 0 001 1z" clip-rule="evenodd" /></svg>
+                Flux de Données (FHIR)
+            </a>
+            <!-- Sécurité / RGPD -->
+            <a href="#" onclick="navigate('security-compliance')" data-target="security-compliance" class="flex items-center p-3 text-sm font-medium rounded-lg text-gray-600 hover:bg-gray-100 transition duration-150 ease-in-out">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M5 9V7a5 5 0 0110 0v2a2 2 0 012 2v5a2 2 0 01-2 2H5a2 2 0 01-2-2v-5a2 2 0 012-2zm8-2v2H7V7a3 3 0 016 0z" clip-rule="evenodd" /></svg>
+                Sécurité & Conformité
+            </a>
+            <!-- Infrastructure / DevOps -->
+            <a href="#" onclick="navigate('infra-monitoring')" data-target="infra-monitoring" class="flex items-center p-3 text-sm font-medium rounded-lg text-gray-600 hover:bg-gray-100 transition duration-150 ease-in-out">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M2 5a2 2 0 012-2h12a2 2 0 012 2v10a2 2 0 01-2 2H4a2 2 0 01-2-2V5zm10 2a1 1 0 00-1 1v4a1 1 0 001 1h2a1 1 0 001-1V8a1 1 0 00-1-1h-2z" clip-rule="evenodd" /></svg>
+                Monitoring Infra & Green IT
+            </a>
+        </nav>
+
+        <!-- Espace déconnexion (Simulé) -->
+        <div class="absolute bottom-4 w-56">
+            <button class="w-full flex items-center justify-center p-3 text-sm font-semibold rounded-lg text-red-600 bg-red-50 hover:bg-red-100 transition duration-150 ease-in-out shadow-md">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clip-rule="evenodd" /></svg>
+                Déconnexion
+            </button>
+        </div>
+    </aside>
+
+    <!-- Contenu Principal -->
+    <main class="flex-1 p-8 overflow-y-auto main-content">
+        
+        <header class="mb-8">
+             <h1 class="text-3xl font-extrabold text-gray-800">Tableau de Bord de la Santé connectée</h1>
+             <p class="text-gray-500 mt-1">Pilotage centralisé des architectures, de la performance et de la conformité de la Plateforme de Santé Connectée.</p>
+        </header>
+
+        <!-- 4. Vues de l'application -->
+
+        <!-- A. Dashboard Urbanisation -->
+        <section id="urbanisation-dashboard" class="page-view">
+            
+            <!-- Indicateurs Clés de Synthèse -->
+            <div class="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+                
+                <!-- KPI 1: Niveau d'interopérabilité FHIR -->
+                <div class="card bg-white p-6 rounded-xl shadow-lg border-t-4 border-health-accent">
+                    <p class="text-sm font-semibold text-gray-500">Interopérabilité FHIR</p>
+                    <div class="text-4xl font-extrabold text-health-accent mt-2">99.8%</div>
+                    <p class="text-xs text-gray-500 mt-1">Taux de succès des transactions API</p>
+                </div>
+                
+                <!-- KPI 2: État de la Conformité RGPD -->
+                <div class="card bg-white p-6 rounded-xl shadow-lg border-t-4 border-alert-orange">
+                    <p class="text-sm font-semibold text-gray-500">Conformité RGPD / HIPAA</p>
+                    <div class="text-4xl font-extrabold text-alert-orange mt-2">Niveau B+</div>
+                    <p class="text-xs text-gray-500 mt-1">1 Alerte active (Délai de conservation)</p>
+                </div>
+                
+                <!-- KPI 3: Disponibilité Infrastructure (SLA) -->
+                <div class="card bg-white p-6 rounded-xl shadow-lg border-t-4 border-health-primary">
+                    <p class="text-sm font-semibold text-gray-500">Disponibilité du Système (SLA)</p>
+                    <div class="text-4xl font-extrabold text-health-primary mt-2">99.99%</div>
+                    <p class="text-xs text-gray-500 mt-1">Objectif atteint (Azure / AWS)</p>
+                </div>
+                
+                <!-- KPI 4: Impact Green IT -->
+                 <div class="card bg-white p-6 rounded-xl shadow-lg border-t-4 border-health-accent">
+                    <p class="text-sm font-semibold text-gray-500">Réduction Carbone (Green IT)</p>
+                    <div class="text-4xl font-extrabold text-health-accent mt-2">-15%</div>
+                    <p class="text-xs text-gray-500 mt-1">Économie énergétique data centers</p>
+                </div>
+            </div>
+
+            <!-- Section 2: État des Modules de l'Architecture Applicative -->
+            <div class="bg-white p-6 rounded-xl shadow-lg mb-8">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4 border-b pb-2">Santé des Composants Applicatifs</h2>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <!-- Module 1: Back-end API (Node.js/Spring Boot) -->
+                    <div class="p-3 bg-bg-app rounded-lg border-l-4 border-health-accent">
+                        <p class="font-bold text-gray-800">API Gateway & Back-end</p>
+                        <p class="text-sm text-gray-600">Latence moyenne: <span class="font-semibold text-health-accent">120 ms</span></p>
+                        <p class="text-xs flex items-center text-gray-500">
+                             <span class="status-dot bg-health-accent mr-1"></span> Statut: Opérationnel
+                        </p>
+                    </div>
+                    <!-- Module 2: Base de données (PostgreSQL/MongoDB) -->
+                    <div class="p-3 bg-bg-app rounded-lg border-l-4 border-alert-orange">
+                        <p class="font-bold text-gray-800">Base de Données Centrale</p>
+                        <p class="text-sm text-gray-600">Charge CPU : <span class="font-semibold text-alert-orange">75%</span></p>
+                        <p class="text-xs flex items-center text-gray-500">
+                             <span class="status-dot bg-alert-orange mr-1"></span> Alerte charge (>70%)
+                        </p>
+                    </div>
+                    <!-- Module 3: Module Télémédecine (WebRTC) -->
+                    <div class="p-3 bg-bg-app rounded-lg border-l-4 border-health-accent">
+                        <p class="font-bold text-gray-800">Module Télémédecine</p>
+                        <p class="text-sm text-gray-600">Taux d'échec de connexion : <span class="font-semibold">0.1%</span></p>
+                        <p class="text-xs flex items-center text-gray-500">
+                             <span class="status-dot bg-health-accent mr-1"></span> Statut: OK
+                        </p>
+                    </div>
+                    <!-- Module 4: ETL Médical (Synchronisation) -->
+                    <div class="p-3 bg-bg-app rounded-lg border-l-4 border-alert-red">
+                        <p class="font-bold text-gray-800">ETL Médical (Labo/Hôp.)</p>
+                        <p class="text-sm text-gray-600">Dernier succès : <span class="font-semibold text-alert-red">Hier 23:00</span></p>
+                        <p class="text-xs flex items-center text-gray-500">
+                             <span class="status-dot bg-alert-red mr-1"></span> Erreur de Synchro détectée
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Section 3: Gestion des Risques (Visuel) -->
+            <div class="bg-white p-6 rounded-xl shadow-lg">
+                 <h2 class="text-2xl font-bold text-gray-800 mb-4 border-b pb-2">Synthèse de la Gestion des Risques</h2>
+                 <p class="text-gray-600 mb-4">Mise à jour du registre des risques (selon ISO 14971).</p>
+                 
+                 <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                     <!-- Bloc 1: Risques majeurs (Sécurité) -->
+                     <div class="p-4 bg-red-50 rounded-xl border border-red-200">
+                         <h3 class="text-lg font-semibold text-alert-red mb-2">Risques de Cyberattaque (Critique)</h3>
+                         <ul class="text-sm space-y-2">
+                             <li class="flex items-center">
+                                 <span class="status-dot bg-alert-red mr-2"></span> CVE sur le conteneur Kubernetes (Haut)
+                             </li>
+                             <li class="flex items-center">
+                                 <span class="status-dot bg-alert-orange mr-2"></span> Tentatives d'accès non autorisé (Moyen)
+                             </li>
+                         </ul>
+                         <button class="mt-3 text-sm text-health-primary font-semibold hover:underline">Voir les détails de l'Audit de Sécurité</button>
+                     </div>
+                     
+                     <!-- Bloc 2: Risques réglementaires (Conformité) -->
+                      <div class="p-4 bg-green-50 rounded-xl border border-green-200">
+                         <h3 class="text-lg font-semibold text-health-accent mb-2">Risques de Conformité (Faible)</h3>
+                         <ul class="text-sm space-y-2">
+                             <li class="flex items-center">
+                                 <span class="status-dot bg-health-accent mr-2"></span> Traçabilité des accès (OK)
+                             </li>
+                             <li class="flex items-center">
+                                 <span class="status-dot bg-alert-orange mr-2"></span> Registre de Consentement à revoir (Moyen)
+                             </li>
+                         </ul>
+                         <button class="mt-3 text-sm text-health-primary font-semibold hover:underline">Accéder au Registre RGPD/HIPAA</button>
+                     </div>
+                 </div>
+            </div>
+        </section>
+
+        <!-- B. Vues détaillées (Interopérabilité) -->
+        <section id="interop-status" class="page-view hidden">
+            <h1 class="text-3xl font-extrabold text-gray-800 mb-6">Flux de Données (HL7/FHIR)</h1>
+            <div class="bg-white p-6 rounded-xl shadow-lg mb-8">
+                <h2 class="text-2xl font-bold text-health-primary mb-4 border-b pb-2">Performance des API (Dernières 24h)</h2>
+                
+                <table class="min-w-full divide-y divide-gray-200">
+                    <thead class="bg-bg-app">
+                        <tr>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Endpoint (Ressource FHIR)</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Volume Transactions</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Latence Moyenne (ms)</th>
+                            <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Taux de Succès</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-200">
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap font-medium text-gray-900">Patient/DME (GET)</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">45,120</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-health-accent">115 ms</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-health-accent">99.9%</td>
+                        </tr>
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap font-medium text-gray-900">Prescription (POST)</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">8,950</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-health-accent">180 ms</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-health-accent">99.8%</td>
+                        </tr>
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap font-medium text-gray-900">Lab Results (POST/ETL)</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">2,100</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-alert-orange">450 ms</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-alert-orange">97.5%</td>
+                        </tr>
+                        <tr>
+                            <td class="px-6 py-4 whitespace-nowrap font-medium text-gray-900">Téléconsultation (WebRTC signaling)</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-600">1,500</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm text-health-accent">80 ms</td>
+                            <td class="px-6 py-4 whitespace-nowrap text-sm font-semibold text-health-accent">100%</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="bg-white p-6 rounded-xl shadow-lg">
+                <h2 class="text-2xl font-bold text-gray-800 mb-4 border-b pb-2">Tendances (Volume de Transactions)</h2>
+                <div class="p-4 bg-bg-app rounded-lg h-56 flex items-center justify-center text-gray-500">
+                     
+                </div>
+            </div>
+        </section>
+        
+        <!-- C. Vues détaillées (Sécurité/Conformité) -->
+        <section id="security-compliance" class="page-view hidden">
+            <h1 class="text-3xl font-extrabold text-gray-800 mb-6">Sécurité & Conformité (RGPD/HIPAA)</h1>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                
+                <!-- Bloc 1: État de l'Audit et Sécurité Technique -->
+                <div class="bg-white p-6 rounded-xl shadow-lg">
+                    <h2 class="text-2xl font-bold text-health-primary mb-4 border-b pb-2">Sécurité Technique et Audits</h2>
+                    <ul class="space-y-4">
+                        <li class="p-3 bg-health-accent/5 rounded-lg border-l-4 border-health-accent flex justify-between items-center">
+                            <div>
+                                <p class="font-semibold text-gray-800">Chiffrement Données au Repos (AES-256)</p>
+                                <p class="text-sm text-gray-600">Statut: Implémenté sur MongoDB et PostgreSQL.</p>
+                            </div>
+                            <span class="text-health-accent font-bold">OK</span>
+                        </li>
+                         <li class="p-3 bg-red-50 rounded-lg border-l-4 border-alert-red flex justify-between items-center">
+                            <div>
+                                <p class="font-semibold text-gray-800">Dernier Test d'Intrusion (Pentest)</p>
+                                <p class="text-sm text-gray-600">Problème: Vulnérabilité critique non patchée sur le Front-end (Angular).</p>
+                            </div>
+                            <span class="text-alert-red font-bold">CRITIQUE</span>
+                        </li>
+                         <li class="p-3 bg-alert-orange/5 rounded-lg border-l-4 border-alert-orange flex justify-between items-center">
+                            <div>
+                                <p class="font-semibold text-gray-800">Contrôle d'Accès basé sur les Rôles (RBAC)</p>
+                                <p class="text-sm text-gray-600">Alerte: 5 comptes administrateurs n'ont pas de 2FA.</p>
+                            </div>
+                            <span class="text-alert-orange font-bold">ALERTE</span>
+                        </li>
+                    </ul>
+                </div>
+                
+                <!-- Bloc 2: Conformité Réglementaire et RGPD -->
+                <div class="bg-white p-6 rounded-xl shadow-lg">
+                     <h2 class="text-2xl font-bold text-gray-800 mb-4 border-b pb-2">Conformité RGPD / HIPAA</h2>
+                     <div class="space-y-4">
+                         <div class="p-3 bg-bg-app rounded-lg border-l-4 border-health-accent">
+                             <p class="font-semibold text-gray-800">Registre des activités de traitement (DPO)</p>
+                             <p class="text-sm text-gray-600">Statut: À jour. Dernier examen le 10/11/2025.</p>
+                         </div>
+                         <div class="p-3 bg-bg-app rounded-lg border-l-4 border-alert-orange">
+                             <p class="font-semibold text-gray-800">Gestion du Consentement Patient</p>
+                             <p class="text-sm text-gray-600">Alerte: Taux de consentement au partage DME faible dans la région Est (60%).</p>
+                         </div>
+                         <div class="p-3 bg-bg-app rounded-lg border-l-4 border-health-accent">
+                             <p class="font-semibold text-gray-800">Droit à l'Oubli et Minimisation</p>
+                             <p class="text-sm text-gray-600">Statut: Procédures automatisées en place (OK).</p>
+                         </div>
+                     </div>
+                     
+                     <button class="w-full mt-6 bg-health-primary hover:bg-health-primary/90 text-white font-bold py-3 rounded-lg shadow-md transition">
+                         Consulter le Journal d'Audit et de Traçabilité
+                     </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- D. Vues détaillées (Infrastructure/Green IT) -->
+        <section id="infra-monitoring" class="page-view hidden">
+            <h1 class="text-3xl font-extrabold text-gray-800 mb-6">Monitoring Infrastructure & Green IT</h1>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                
+                <!-- Bloc 1: Disponibilité Cloud & Conteneurisation (Kubernetes) -->
+                <div class="lg:col-span-2 bg-white p-6 rounded-xl shadow-lg">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-4 border-b pb-2">Kubernetes Cluster & Performance Cloud</h2>
+                    
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                        <div class="p-3 bg-bg-app rounded-lg">
+                            <p class="text-sm text-gray-500">Utilisation CPU Cluster</p>
+                            <p class="text-2xl font-bold text-health-primary">45%</p>
+                        </div>
+                        <div class="p-3 bg-bg-app rounded-lg">
+                            <p class="text-sm text-gray-500">Pods Échoués (Cloud)</p>
+                            <p class="text-2xl font-bold text-health-accent">0</p>
+                        </div>
+                        <div class="p-3 bg-bg-app rounded-lg">
+                            <p class="text-sm text-gray-500">SLA Atteint (Mois)</p>
+                            <p class="text-2xl font-bold text-health-accent">99.99%</p>
+                        </div>
+                    </div>
+
+                    <div class="p-4 bg-bg-app rounded-lg h-48 flex items-center justify-center text-gray-500">
+                        
+                    </div>
+                    <p class="text-xs text-gray-500 mt-2">Monitoring détaillé via Grafana et Prometheus pour l'orchestration des microservices.</p>
+                </div>
+                
+                <!-- Bloc 2: Métriques Green IT / RSE -->
+                <div class="lg:col-span-1 bg-white p-6 rounded-xl shadow-lg border-l-4 border-health-accent">
+                    <h2 class="text-2xl font-bold text-health-accent mb-4 border-b pb-2">Pilotage Green IT (ISO 50001)</h2>
+                    <div class="space-y-4">
+                        
+                        <div class="p-3 bg-health-accent/5 rounded-lg">
+                            <p class="text-sm font-semibold text-gray-800">Économie Énergétique vs N-1</p>
+                            <p class="text-2xl font-bold text-health-accent">-15%</p>
+                        </div>
+                        
+                         <div class="p-3 bg-bg-app rounded-lg">
+                            <p class="text-sm font-semibold text-gray-800">Densité VM (Optimisation)</p>
+                            <p class="text-xl font-bold text-health-primary">12:1</p>
+                            <p class="text-xs text-gray-500">Ratio VM par Serveur Physique</p>
+                        </div>
+                        
+                         <div class="p-3 bg-bg-app rounded-lg">
+                            <p class="text-sm font-semibold text-gray-800">Taux d'E-déchets Recyclés</p>
+                            <p class="text-xl font-bold text-health-primary">92%</p>
+                        </div>
+                    </div>
+                </div>
+                
+            </div>
+        </section>
+
+    </main>
+</body>
+</html>

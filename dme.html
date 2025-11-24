@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Plateforme de Santé Connectée - Patient</title>
+    <!-- Chargement de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        /* Configuration de la police Inter */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f4f7fa;
+        }
+        /* Style des cartes pour une meilleure esthétique */
+        .card {
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+        }
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 15px rgba(59, 130, 246, 0.1);
+        }
+        /* Masquer le contenu principal au démarrage */
+        .main-content {
+            opacity: 0;
+            transition: opacity 0.5s ease-in-out;
+        }
+        .loaded {
+            opacity: 1;
+        }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'primary-blue': '#3B82F6',
+                        'primary-dark': '#1F2937',
+                        'secondary-green': '#10B981',
+                        'bg-light': '#F9FAFB',
+                    },
+                }
+            }
+        }
+
+        // Fonction pour basculer entre les vues
+        function navigate(viewId) {
+            const views = document.querySelectorAll('.page-view');
+            views.forEach(view => view.classList.add('hidden'));
+            document.getElementById(viewId).classList.remove('hidden');
+
+            // Mise à jour de la navigation active
+            const navItems = document.querySelectorAll('#sidebar nav a');
+            navItems.forEach(item => {
+                item.classList.remove('bg-blue-100', 'text-primary-blue');
+                item.classList.add('text-gray-600', 'hover:bg-gray-100');
+            });
+            const activeLink = document.querySelector(`a[data-target="${viewId}"]`);
+            if (activeLink) {
+                activeLink.classList.remove('text-gray-600', 'hover:bg-gray-100');
+                activeLink.classList.add('bg-blue-100', 'text-primary-blue');
+            }
+        }
+
+        // Charger la vue par défaut et montrer le contenu
+        window.onload = function() {
+            navigate('dashboard');
+            document.querySelector('.main-content').classList.add('loaded');
+        };
+    </script>
+</head>
+
+<body class="flex min-h-screen">
+
+    <!-- 1. Barre de Navigation Latérale (Sidebar) - Fixe pour desktop -->
+    <aside id="sidebar" class="hidden md:block w-64 bg-white border-r border-gray-200 shadow-lg p-4 sticky top-0 h-screen">
+        <div class="text-2xl font-bold text-primary-dark mb-8 flex items-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2 text-primary-blue" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+            </svg>
+            Santé Connectée
+        </div>
+
+        <nav class="space-y-2">
+            <!-- Dashboard -->
+            <a href="#" onclick="navigate('dashboard')" data-target="dashboard" class="flex items-center p-3 text-sm font-medium rounded-lg transition duration-150 ease-in-out bg-blue-100 text-primary-blue">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3" viewBox="0 0 20 20" fill="currentColor"><path d="M10.707 2.293a1 1 0 00-1.414 0l-7 7a1 1 0 001.414 1.414L4 10.414V17a1 1 0 001 1h2a1 1 0 001-1v-2a1 1 0 011-1h2a1 1 0 011 1v2a1 1 0 001 1h2a1 1 0 001-1v-6.586l.293.293a1 1 0 001.414-1.414l-7-7z" /></svg>
+                Tableau de Bord
+            </a>
+            <!-- Dossier Médical Électronique (DME) -->
+            <a href="#" onclick="navigate('dme')" data-target="dme" class="flex items-center p-3 text-sm font-medium rounded-lg text-gray-600 hover:bg-gray-100 transition duration-150 ease-in-out">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M4 4a2 2 0 00-2 2v8a2 2 0 002 2h12a2 2 0 002-2V8a2 2 0 00-2-2h-5L9 4H4zm7 5a1 1 0 00-2 0v1H8a1 1 0 000 2h1v1a1 1 0 002 0v-1h1a1 1 0 000-2h-1V9z" clip-rule="evenodd" /></svg>
+                Mon Dossier Médical (DME)
+            </a>
+            <!-- Prise de Rendez-vous -->
+            <a href="#" onclick="navigate('rdv')" data-target="rdv" class="flex items-center p-3 text-sm font-medium rounded-lg text-gray-600 hover:bg-gray-100 transition duration-150 ease-in-out">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 00-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd" /></svg>
+                Rendez-vous & Téléconsult.
+            </a>
+            <!-- Ordonnances et Prescriptions -->
+            <a href="#" onclick="navigate('prescriptions')" data-target="prescriptions" class="flex items-center p-3 text-sm font-medium rounded-lg text-gray-600 hover:bg-gray-100 transition duration-150 ease-in-out">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3" viewBox="0 0 20 20" fill="currentColor"><path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" /><path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clip-rule="evenodd" /></svg>
+                Ordonnances & Résultats
+            </a>
+            <!-- Profil et Paramètres -->
+            <a href="#" onclick="navigate('profil')" data-target="profil" class="flex items-center p-3 text-sm font-medium rounded-lg text-gray-600 hover:bg-gray-100 transition duration-150 ease-in-out">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-3" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-6-3a2 2 0 11-4 0 2 2 0 014 0zm-2 4a5 5 0 00-4.546 2.916A5.98 5.98 0 0010 16a5.979 5.979 0 004.546-2.084A5 5 0 0010 11z" clip-rule="evenodd" /></svg>
+                Mon Profil
+            </a>
+        </nav>
+
+        <!-- Espace déconnexion (Simulé) -->
+        <div class="absolute bottom-4 w-56">
+            <button class="w-full flex items-center justify-center p-3 text-sm font-medium rounded-lg text-red-600 bg-red-50 hover:bg-red-100 transition duration-150 ease-in-out">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 mr-2" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M3 3a1 1 0 00-1 1v12a1 1 0 102 0V4a1 1 0 00-1-1zm10.293 9.293a1 1 0 001.414 1.414l3-3a1 1 0 000-1.414l-3-3a1 1 0 10-1.414 1.414L14.586 9H7a1 1 0 100 2h7.586l-1.293 1.293z" clip-rule="evenodd" /></svg>
+                Déconnexion
+            </button>
+        </div>
+    </aside>
+
+    <!-- Contenu Principal -->
+    <main class="flex-1 p-4 md:p-8 overflow-y-auto main-content">
+
+        <!-- 2. Header Mobile (Visible uniquement sur mobile) -->
+        <header class="md:hidden bg-white shadow-md p-4 mb-4 rounded-lg flex justify-between items-center">
+            <h1 class="text-xl font-bold text-primary-dark">Mon Espace Patient</h1>
+            <button id="mobile-menu-button" onclick="document.getElementById('mobile-nav').classList.toggle('hidden')" class="text-gray-600">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16" /></svg>
+            </button>
+        </header>
+
+        <!-- 3. Navigation Mobile (Masquée par défaut) -->
+        <div id="mobile-nav" class="md:hidden hidden bg-white shadow-lg rounded-lg mb-4 p-4">
+            <nav class="space-y-2">
+                <a href="#" onclick="navigate('dashboard'); document.getElementById('mobile-nav').classList.add('hidden');" data-target="dashboard" class="flex items-center p-3 text-sm font-medium rounded-lg bg-blue-100 text-primary-blue">Tableau de Bord</a>
+                <a href="#" onclick="navigate('dme'); document.getElementById('mobile-nav').classList.add('hidden');" data-target="dme" class="flex items-center p-3 text-sm font-medium rounded-lg text-gray-600 hover:bg-gray-100">Mon Dossier Médical (DME)</a>
+                <a href="#" onclick="navigate('rdv'); document.getElementById('mobile-nav').classList.add('hidden');" data-target="rdv" class="flex items-center p-3 text-sm font-medium rounded-lg text-gray-600 hover:bg-gray-100">Rendez-vous & Téléc.</a>
+                <a href="#" onclick="navigate('prescriptions'); document.getElementById('mobile-nav').classList.add('hidden');" data-target="prescriptions" class="flex items-center p-3 text-sm font-medium rounded-lg text-gray-600 hover:bg-gray-100">Ordonnances & Résultats</a>
+                <a href="#" onclick="navigate('profil'); document.getElementById('mobile-nav').classList.add('hidden');" data-target="profil" class="flex items-center p-3 text-sm font-medium rounded-lg text-gray-600 hover:bg-gray-100">Mon Profil</a>
+            </nav>
+        </div>
+
+        <!-- 4. Vues de l'application -->
+
+        <!-- A. Tableau de Bord (Dashboard) -->
+        <section id="dashboard" class="page-view hidden">
+            <h1 class="text-3xl font-extrabold text-primary-dark mb-6 hidden md:block">Tableau de Bord</h1>
+
+            <!-- Section Télémédecine/Prochain RDV -->
+            <div class="bg-white p-6 rounded-xl shadow-lg mb-8 border-l-4 border-primary-blue">
+                <h2 class="text-xl font-semibold text-primary-dark mb-4">Prochain Rendez-vous</h2>
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center space-y-4 md:space-y-0">
+                    <div>
+                        <p class="text-lg font-medium text-gray-700">Dr. Jean Dupont (Généraliste)</p>
+                        <p class="text-sm text-gray-500 mt-1">
+                            <span class="font-bold text-primary-blue">Mardi 15 Avril, 14:30</span> - Téléconsultation
+                        </p>
+                    </div>
+                    <button onclick="alert('Lancement de la salle de visioconférence (WebRTC)...')" class="bg-secondary-green hover:bg-green-600 text-white font-bold py-2 px-4 rounded-lg shadow-md transition duration-200">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 inline mr-2" viewBox="0 0 20 20" fill="currentColor"><path d="M2 6a2 2 0 012-2h6a2 2 0 012 2v2a2 2 0 00-2 2v2a2 2 0 002 2h2a2 2 0 012 2v2a2 2 0 01-2 2H4a2 2 0 01-2-2V6z" /></svg>
+                        Rejoindre la Téléconsultation
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <!-- Carte 1: DME -->
+                <div class="card bg-white p-6 rounded-xl shadow-lg" onclick="navigate('dme')">
+                    <div class="flex items-center space-x-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-primary-blue" viewBox="0 0 20 20" fill="currentColor"><path d="M9 2a1 1 0 000 2h2a1 1 0 100-2H9z" /><path fill-rule="evenodd" d="M4 5a2 2 0 012-2 3 3 0 003 3h2a3 3 0 003-3 2 2 0 012 2v11a2 2 0 01-2 2H6a2 2 0 01-2-2V5zm3 4a1 1 0 000 2h.01a1 1 0 100-2H7zm3 0a1 1 0 000 2h3a1 1 0 100-2h-3zm-3 4a1 1 0 100 2h.01a1 1 0 100-2H7zm3 0a1 1 0 100 2h3a1 1 0 100-2h-3z" clip-rule="evenodd" /></svg>
+                        <h3 class="text-lg font-semibold text-primary-dark">Mon Dossier Médical</h3>
+                    </div>
+                    <p class="mt-4 text-gray-600">Consultez l'historique, les antécédents et les documents archivés.</p>
+                </div>
+
+                <!-- Carte 2: RDV -->
+                <div class="card bg-white p-6 rounded-xl shadow-lg" onclick="navigate('rdv')">
+                    <div class="flex items-center space-x-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-primary-blue" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M6 2a1 1 0 00-1 1v1H4a2 2 0 00-2 2v10a2 2 0 002 2h12a2 2 0 002-2V6a2 2 0 00-2-2h-1V3a1 1 0 10-2 0v1H7V3a1 1 0 00-1-1zm0 5a1 1 0 000 2h8a1 1 0 100-2H6z" clip-rule="evenodd" /></svg>
+                        <h3 class="text-lg font-semibold text-primary-dark">Nouveau Rendez-vous</h3>
+                    </div>
+                    <p class="mt-4 text-gray-600">Prenez rendez-vous en ligne ou initiez une téléconsultation immédiate.</p>
+                </div>
+
+                <!-- Carte 3: Résultats -->
+                <div class="card bg-white p-6 rounded-xl shadow-lg" onclick="navigate('prescriptions')">
+                    <div class="flex items-center space-x-3">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-primary-blue" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 2a1 1 0 00-1 1v1a1 1 0 002 0V3a1 1 0 00-1-1zm4.303 3.707a1 1 0 00-1.414-1.414l-.707.707a1 1 0 001.414 1.414l.707-.707zM2 10a1 1 0 011-1h1a1 1 0 110 2H3a1 1 0 01-1-1zm15.303-4.293a1 1 0 00-1.414 1.414l.707.707a1 1 0 001.414-1.414l-.707-.707zM15 10a1 1 0 01-1 1h-4a1 1 0 110-2h4a1 1 0 011 1z" clip-rule="evenodd" /><path fill-rule="evenodd" d="M14.5 16a2.5 2.5 0 11-5 0 2.5 2.5 0 015 0zM12 11.5a1.5 1.5 0 100 3 1.5 1.5 0 000-3z" clip-rule="evenodd" /></svg>
+                        <h3 class="text-lg font-semibold text-primary-dark">Derniers Résultats</h3>
+                    </div>
+                    <p class="mt-4 text-gray-600">Voir les dernières analyses de laboratoire ou les nouvelles ordonnances.</p>
+                </div>
+            </div>
+
+            <!-- Section Notifications (Simulées) -->
+            <div class="mt-8">
+                <h2 class="text-2xl font-bold text-primary-dark mb-4">Notifications Récentes</h2>
+                <div class="space-y-3">
+                    <!-- Notification 1 -->
+                    <div class="bg-white p-4 rounded-lg shadow-sm flex items-center justify-between border-l-4 border-secondary-green">
+                        <div class="flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-secondary-green mr-3" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd" /></svg>
+                            <p class="text-gray-700 font-medium">Vos résultats d'analyses (Laboratoire Curie) sont disponibles.</p>
+                        </div>
+                        <a href="#" onclick="navigate('prescriptions')" class="text-primary-blue text-sm font-medium hover:underline">Consulter</a>
+                    </div>
+                    <!-- Notification 2 -->
+                    <div class="bg-white p-4 rounded-lg shadow-sm flex items-center justify-between border-l-4 border-yellow-500">
+                        <div class="flex items-center">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-yellow-500 mr-3" viewBox="0 0 20 20" fill="currentColor"><path fill-rule="evenodd" d="M8.257 1.834a1 1 0 01.35.294l1 1a1 1 0 01.294.35l7 7a1 1 0 010 1.414l-4.5 4.5a1 1 0 01-1.414 0l-7-7a1 1 0 01-.35-.294l-1-1a1 1 0 01-.294-.35l-.034-.04a1 1 0 010-1.414l4.5-4.5a1 1 0 011.414 0zm1.905 11.233a.5.5 0 10-.97-.26l-.234.86a.5.5 0 10.97.26l.234-.86z" clip-rule="evenodd" /></svg>
+                            <p class="text-gray-700 font-medium">Mise à jour de notre politique de confidentialité.</p>
+                        </div>
+                        <a href="#" class="text-primary-blue text-sm font-medium hover:underline">En savoir plus</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- B. Mon Dossier Médical Électronique (DME) -->
+        <section id="dme" class="page-view hidden">
+            <h1 class="text-3xl font-extrabold text-primary-dark mb-6">Mon Dossier Médical Électronique (DME)</h1>
+            
+            <div class="bg-white p-6 rounded-xl shadow-lg mb-8">
+                <h2 class="text-xl font-semibold text-primary-blue mb-4">Synthèse du Dossier</h2>
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-sm">
+                    <div class="p-3 bg-bg-light rounded-lg">**Groupe Sanguin:** O+</div>
+                    <div class="p-3 bg-bg-light rounded-lg">**Allergies:** Pollen, Pénicilline</div>
+                    <div class="p-3 bg-bg-light rounded-lg">**Médecin Traitant:** Dr. Dupont</div>
+                </div>
+            </div>
+            
+            <h2 class="text-2xl font-bold text-primary-dark mb-4">Historique et Documents</h2>
+            <div class="space-y-4">
+                <!-- Document 1: Consultation -->
+                <div class="bg-white p-4 rounded-lg shadow-sm border-l-4 border-gray-400">
+                    <div class="flex justify-between items-start">
+                        <p class="font-bold text-gray-800">Compte-Rendu de Consultation - Dr. Dupont</p>
+                        <span class="text-xs text-gray-500">20/10/2025</span>
+                    </div>
+                    <p class="text-sm text-gray-600 mt-1">Motif: Contrôle annuel. Prescription d'analyses de sang (voir section Ordonnances).</p>
+                    <button class="mt-2 text-primary-blue text-sm hover:underline">Télécharger le document</button>
+                </div>
+                <!-- Document 2: Bilan Labo -->
+                <div class="bg-white p-4 rounded-lg shadow-sm border-l-4 border-secondary-green">
+                    <div class="flex justify-between items-start">
+                        <p class="font-bold text-gray-800">Résultats d'Analyses Sanguines - Laboratoire Curie</p>
+                        <span class="text-xs text-gray-500">22/10/2025</span>
+                    </div>
+                    <p class="text-sm text-gray-600 mt-1">Statut: Disponible. Taux de glucose légèrement élevé (rapport complet ci-dessous).</p>
+                    <button class="mt-2 text-primary-blue text-sm hover:underline">Consulter les détails</button>
+                </div>
+                <!-- Document 3: Antécédent -->
+                <div class="bg-white p-4 rounded-lg shadow-sm border-l-4 border-red-500">
+                    <div class="flex justify-between items-start">
+                        <p class="font-bold text-gray-800">Bilan d'Hospitalisation - Urgence</p>
+                        <span class="text-xs text-gray-500">14/05/2024</span>
+                    </div>
+                    <p class="text-sm text-gray-600 mt-1">Diagnostic: Fracture du poignet. Traitement chirurgical et rééducation.</p>
+                    <button class="mt-2 text-primary-blue text-sm hover:underline">Télécharger le rapport</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- C. Rendez-vous et Téléconsultation -->
+        <section id="rdv" class="page-view hidden">
+            <h1 class="text-3xl font-extrabold text-primary-dark mb-6">Rendez-vous & Téléconsultation</h1>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <!-- Colonne 1: Nouveau RDV -->
+                <div class="lg:col-span-2 bg-white p-6 rounded-xl shadow-lg">
+                    <h2 class="text-xl font-semibold text-primary-dark mb-4 border-b pb-2">Prendre un nouveau Rendez-vous</h2>
+                    
+                    <form class="space-y-4">
+                        <div>
+                            <label for="specialite" class="block text-sm font-medium text-gray-700">Spécialité / Motif</label>
+                            <select id="specialite" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary-blue focus:ring-primary-blue p-2 border">
+                                <option>Médecine Générale</option>
+                                <option>Cardiologie</option>
+                                <option>Dermatologie</option>
+                                <option>Pédiatrie</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="medecin" class="block text-sm font-medium text-gray-700">Choisir un praticien</label>
+                            <select id="medecin" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary-blue focus:ring-primary-blue p-2 border">
+                                <option>Dr. Jean Dupont (Votre médecin traitant)</option>
+                                <option>Dr. Sophie Martin (Dermatologue)</option>
+                                <option>Dr. Marc Leroy (Généraliste - Nouveau)</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="date" class="block text-sm font-medium text-gray-700">Date et Heure</label>
+                            <input type="datetime-local" id="date" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-primary-blue focus:ring-primary-blue p-2 border">
+                        </div>
+                        
+                        <div class="flex items-center">
+                            <input id="teleconsultation" type="checkbox" checked class="h-4 w-4 text-primary-blue border-gray-300 rounded focus:ring-primary-blue">
+                            <label for="teleconsultation" class="ml-2 block text-sm font-medium text-gray-700">Rendez-vous en Téléconsultation (WebRTC)</label>
+                        </div>
+
+                        <button type="submit" class="w-full bg-primary-blue hover:bg-blue-600 text-white font-bold py-2 px-4 rounded-lg shadow-md transition duration-200">
+                            Confirmer le Rendez-vous
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Colonne 2: Rendez-vous à venir -->
+                <div class="lg:col-span-1 bg-white p-6 rounded-xl shadow-lg border-l-4 border-secondary-green">
+                    <h2 class="text-xl font-semibold text-secondary-green mb-4 border-b pb-2">Mes Rendez-vous à venir</h2>
+                    <div class="space-y-4">
+                        <!-- RDV 1 (le même que sur le dashboard) -->
+                        <div class="p-3 bg-blue-50 rounded-lg">
+                            <p class="font-semibold text-primary-blue">Mardi 15 Avr. - 14:30</p>
+                            <p class="text-sm text-gray-700">Dr. J. Dupont (Téléconsultation)</p>
+                            <button onclick="alert('Rendez-vous annulé')" class="text-xs text-red-500 hover:text-red-700 mt-1">Annuler</button>
+                        </div>
+                        <!-- RDV 2 -->
+                        <div class="p-3 bg-bg-light rounded-lg">
+                            <p class="font-semibold text-gray-800">Jeudi 2 Mai - 10:00</p>
+                            <p class="text-sm text-gray-700">Dr. S. Martin (Consultation physique)</p>
+                            <button onclick="alert('Rendez-vous annulé')" class="text-xs text-red-500 hover:text-red-700 mt-1">Annuler</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- D. Ordonnances et Résultats -->
+        <section id="prescriptions" class="page-view hidden">
+            <h1 class="text-3xl font-extrabold text-primary-dark mb-6">Ordonnances & Résultats de Laboratoire</h1>
+            
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <!-- Colonne 1: Ordonnances -->
+                <div class="bg-white p-6 rounded-xl shadow-lg">
+                    <h2 class="text-xl font-semibold text-primary-dark mb-4 border-b pb-2">Mes Ordonnances Électroniques</h2>
+                    <div class="space-y-4">
+                        <!-- Ordonnance 1 -->
+                        <div class="p-4 bg-blue-50 rounded-lg border-l-4 border-primary-blue">
+                            <p class="font-bold text-gray-800">Ordonnance N° 2025-10-22</p>
+                            <p class="text-sm text-gray-600 mt-1">Dr. J. Dupont - Publiée le 22/10/2025</p>
+                            <p class="text-xs text-secondary-green mt-1">Statut : Délivrée par Pharmacie Centrale</p>
+                            <button class="mt-2 text-primary-blue text-sm hover:underline">Voir les médicaments</button>
+                        </div>
+                        <!-- Ordonnance 2 -->
+                        <div class="p-4 bg-bg-light rounded-lg border-l-4 border-red-500">
+                            <p class="font-bold text-gray-800">Ordonnance pour Radiographie</p>
+                            <p class="text-sm text-gray-600 mt-1">Dr. S. Martin - Publiée le 05/03/2025</p>
+                            <p class="text-xs text-red-500 mt-1">Statut : À Réaliser</p>
+                            <button class="mt-2 text-primary-blue text-sm hover:underline">Imprimer le bon</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Colonne 2: Résultats de Laboratoire -->
+                <div class="bg-white p-6 rounded-xl shadow-lg">
+                    <h2 class="text-xl font-semibold text-primary-dark mb-4 border-b pb-2">Résultats de Laboratoire</h2>
+                    <div class="space-y-4">
+                        <!-- Résultat 1 -->
+                        <div class="p-4 bg-green-50 rounded-lg border-l-4 border-secondary-green">
+                            <p class="font-bold text-gray-800">Analyse Sanguine Complète</p>
+                            <p class="text-sm text-gray-600 mt-1">Labo Curie - Reçus le 22/10/2025</p>
+                            <button class="mt-2 text-primary-blue text-sm hover:underline">Télécharger le PDF sécurisé</button>
+                        </div>
+                        <!-- Résultat 2 -->
+                        <div class="p-4 bg-bg-light rounded-lg border-l-4 border-gray-400">
+                            <p class="font-bold text-gray-800">Test d'Allergie</p>
+                            <p class="text-sm text-gray-600 mt-1">Labo Pasteur - Reçus le 10/01/2025</p>
+                            <button class="mt-2 text-primary-blue text-sm hover:underline">Voir le rapport</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <!-- E. Mon Profil -->
+        <section id="profil" class="page-view hidden">
+            <h1 class="text-3xl font-extrabold text-primary-dark mb-6">Mon Profil et Paramètres</h1>
+            
+            <div class="bg-white p-6 rounded-xl shadow-lg max-w-2xl mx-auto">
+                <h2 class="text-xl font-semibold text-primary-blue mb-4 border-b pb-2">Informations Personnelles</h2>
+                <form class="space-y-4">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="nom" class="block text-sm font-medium text-gray-700">Nom</label>
+                            <input type="text" id="nom" value="KEITA" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm p-2 border">
+                        </div>
+                        <div>
+                            <label for="prenom" class="block text-sm font-medium text-gray-700">Prénom</label>
+                            <input type="text" id="prenom" value="Aboubacar" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm p-2 border">
+                        </div>
+                    </div>
+                    <div>
+                        <label for="email" class="block text-sm font-medium text-gray-700">Email (Utilisé pour les notifications)</label>
+                        <input type="email" id="email" value="aboubacar.k@mail.com" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm p-2 border">
+                    </div>
+                    <div>
+                        <label for="telephone" class="block text-sm font-medium text-gray-700">Téléphone (Pour 2FA et Téléc.)</label>
+                        <input type="tel" id="telephone" value="+33 6 12 34 56 78" class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm p-2 border">
+                    </div>
+
+                    <h2 class="text-xl font-semibold text-primary-dark mb-4 pt-4 border-t">Paramètres de Sécurité</h2>
+                    
+                    <div class="flex items-center justify-between p-3 bg-bg-light rounded-lg">
+                        <p class="font-medium text-gray-700">Authentification à deux facteurs (2FA)</p>
+                        <span class="text-secondary-green font-semibold">Activé</span>
+                    </div>
+
+                    <button type="button" onclick="alert('Les informations du profil ont été mises à jour !')" class="w-full bg-secondary-green hover:bg-green-600 text-white font-bold py-2 px-4 rounded-lg shadow-md transition duration-200">
+                        Sauvegarder les Modifications
+                    </button>
+                </form>
+            </div>
+        </section>
+
+    </main>
+</body>
+</html>
